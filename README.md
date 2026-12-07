@@ -292,7 +292,7 @@ insert into public.staff_users (name, role, email)
 values ('Jordan Lee', 'rep', 'jordan@example.com');
 ```
 
-The new person signs in with the part of the email before the `@` (here `jordan`) and the shared `DEV_LOGIN_PASSWORD`. A staff member who owns deals or appears in any history cannot be deleted, because the records keep a reference to them. Transfer their deals to someone else first; there is no way to deactivate an account yet.
+The new person signs in with the part of the email before the `@` (here `jordan`) and the shared `DEV_LOGIN_PASSWORD`. A staff member who owns deals or appears in any history cannot be deleted, because the records keep a reference to them. When someone leaves, transfer their open deals to another representative so their customers are still followed up (delivered or lost deals cannot be reassigned and stay under their name). This does not remove or lock the account: the transfer history itself references the former owner, so the account stays, and they can still sign in with the shared password and use the app as a representative (for example, create a customer). There is no way to deactivate one account yet. Until real authentication replaces the shared sign-in, the only way to lock someone out is to change `DEV_LOGIN_PASSWORD`, which changes it for everyone.
 
 **Before real use**
 
@@ -363,7 +363,7 @@ Expected errors return a short, readable message and a matching status code. Une
 
 ## Licenses
 
-We agreed with Merto on Option 3 of the course IP options: the code is shared only with Merto under an open-source license, and we do not distribute it to any other entity or individual. The repository does not include a license file yet; the specific license will be added once Merto confirms it.
+We agreed with Merto on Option 3 of the course IP options: the code is shared only with Merto under an open-source license, and we do not distribute it to any other entity or individual. The code is licensed under the [MIT License](LICENSE).
 
 The pretrained model used by the MPNet evaluator has its own license; see [model-service/licenses](model-service/licenses).
 
