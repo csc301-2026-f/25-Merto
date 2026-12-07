@@ -116,7 +116,7 @@ The app runs as separate Vercel projects plus a hosted Supabase database:
 | --- | --- | --- |
 | Frontend (`mertofrontend/`) | `25-merto` | https://25-merto.vercel.app |
 | Backend (`backend/`) | `25-merto-backend` | https://25-merto-backend.vercel.app (`/health`) |
-| Model service (`model-service/`) | separate project, see the [model service README](model-service/README.md) | |
+| Model service (`model-service/`) | `25-merto-model-service`, see the [model service README](model-service/README.md) | https://25-merto-model-service.vercel.app |
 
 Each project's variables are set in its Vercel settings, not in files in the
 repository:
@@ -143,6 +143,29 @@ GitHub's built-in token cannot sync commits that change files in
 `.github/workflows/`. After such a change is merged, the fork owner has to sync
 the affected branch manually once. The scheduled workflow runs from the fork's
 default branch, `main`.
+
+### Maintainer access
+
+The [team repository](https://github.com/csc301-2026-f/25-Merto) is the source
+for releases. The current Vercel projects deploy from Jason's fork. A maintainer
+needs GitHub access for their role, a Vercel account that can redeploy the frontend,
+backend, and model service if used, and access to the corresponding Supabase
+project. The three Merto projects currently run on
+[Jason's Vercel Hobby account](https://vercel.com/jasonnn404s-projects).
+[Vercel team invitations](https://vercel.com/docs/rbac/managing-team-members)
+require a Pro or Enterprise team. If Merto uses its own Vercel account, use the
+[deployment setup in the README](README.md#deployment-and-github-workflow) to
+recreate the projects there. Connect that deployment to a repository the
+maintainer can update and verify that they can trigger a build.
+
+Store the environment values listed above in the appropriate service settings.
+Share hosted demo credentials and any credentials the maintainer needs through
+a secure channel. Keep Preview and Production settings separate.
+
+To confirm the handoff, have the maintainer open the Vercel and Supabase
+dashboards under their own accounts, confirm which Git branch and database each
+deployment uses, then sign in to the app and open a seeded deal. A Preview
+redeploy is a way to verify deploy access without changing Production.
 
 ### Development deployment
 

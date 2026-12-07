@@ -37,7 +37,7 @@ The planned data source is a scoped API provided by Merto. The application does 
 
 Open [Merto](https://25-merto.vercel.app/login) in a browser. No local installation is required. A development copy that runs the `dev` branch is listed under [Deployment and GitHub Workflow](#deployment-and-github-workflow).
 
-Demo usernames are `karen` (General Manager) and `dana`, `arjun`, `sofia`, or `tom` (sales representatives). The demo password is `test`. Click **Sign out** to switch accounts.
+Demo usernames are `karen` (General Manager) and `dana`, `arjun`, `sofia`, or `tom` (sales representatives). Use the hosted demo password shared separately. Click **Sign out** to switch accounts.
 
 The application uses fictional customer and deal data. Changes to the hosted database are shared between demo users, so a customer may already have been updated by another tester.
 
@@ -197,12 +197,12 @@ Vercel automatically deploys the frontend and backend to two environments:
 
 | Environment | Source branch | Frontend | Access |
 | --- | --- | --- | --- |
-| Development (Vercel Preview) | `dev` | [Dev preview](https://merto-d4.vercel.app?_vercel_share=1IR3ItfqSFotKw7BLQNCUTI4vcxd29OS) | Merto dev demo sign-in |
+| Development (Vercel Preview) | `dev` | [Dev preview](https://merto-d4.vercel.app/login) | Authorized Vercel access and Merto dev demo sign-in |
 | Production (release) | `main` | [Production sign-in](https://25-merto.vercel.app/login) | Merto demo sign-in |
 
 The development copy has its own database with the same fictional data, so changes there never touch production.
 
-The [fork sync workflow](.github/workflows/sync-fork.yml) mirrors the team's `main` and `dev` branches to the corresponding branches in Jason's fork, `jasonnn404/25-Merto`. Vercel deploys when those branches update. The fork runs the workflow on a 15-minute schedule and supports manual runs. GitHub can delay scheduled runs. See the [deployment guide](ENVIRONMENT.md#deployed-app) for branch setup, configuration, and verification.
+The [fork sync workflow](.github/workflows/sync-fork.yml) mirrors the team's `main` and `dev` branches to the corresponding branches in Jason's fork, `jasonnn404/25-Merto`. Vercel deploys when those branches update. The fork runs the workflow on a 15-minute schedule and supports manual runs. GitHub can delay scheduled runs. See the [deployment guide](ENVIRONMENT.md#deployed-app) for branch setup, configuration, and verification, and [maintainer access](ENVIRONMENT.md#maintainer-access) for the partner handoff.
 
 To reproduce the deployment:
 
