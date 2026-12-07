@@ -53,7 +53,7 @@ The application uses fictional customer and deal data. Changes to the hosted dat
 2. Open **Deal details** in the sidebar. It lists every deal with its owner or **Unassigned**. Use the search bar to find a customer, vehicle, or representative, and sort by deal age.
 3. Click a deal to expand it, then click **View Full Record** to open the buyer record: customer details, tasks, ownership history, open items, appointments, the conversation timeline, and the deal's AI review.
 
-### Review unresolved work
+### Review unresolved work (US4)
 
 1. Sign in as `karen`. On **Home**, find **Deals Need Attention**. It shows how many items are open, how many are overdue, how many have no owner, and when the oldest was opened.
 2. Items are listed longest-waiting first, with **overdue** and **no owner** labels. Click an item to open its buyer record.
@@ -62,7 +62,7 @@ The application uses fictional customer and deal data. Changes to the hosted dat
 5. Return to **Home**. The item is gone from Deals Need Attention and the count has dropped.
 6. Sign in as `dana` and open one of her customers to see the unresolved items on her own deals. Sales representatives only see and close items on their own deals.
 
-### Evaluate AI conversations
+### Evaluate AI conversations (US5)
 
 1. Sign in as `karen` and open **AI review**. Choose an evaluator if more than one is offered, then click **Run AI evaluation**. The message under the button reports how many conversations were evaluated, how many were flagged, and how many flags are new.
 2. **Results** shows the number of evaluated and flagged conversations, the flag rate, and review results, including false-positive reasons and flags added by a manager.
@@ -73,7 +73,7 @@ The application uses fictional customer and deal data. Changes to the hosted dat
 
 The evaluation checks every AI reply against seven rules from Merto's brief: telling a customer a visit is booked before anyone confirmed it, promising a vehicle is available, quoting a price, ignoring a request to speak to a person, answering a price question instead of handing it to staff, messaging a customer who opted out, and pushy or robotic wording. The default evaluator is deterministic and calls no model. When the trained MPNet service is configured, **AI review** offers deterministic and MPNet choices, with separate flags, reviews and metrics. The trained MPNet weights are committed in this repository under `model-service/weights/mpnet-v3` and checked at build time; see [model deployment](model-service/README.md) and the [local CRM demo](backend/ml/LOCAL_CRM_DEMO.md). See also the [rules](backend/README.md#rules) and [how they were measured](backend/README.md#measuring-the-rules).
 
-### Learn from manager reviews
+### Learn from manager reviews (US5)
 
 1. Sign in as `karen`, open **AI review**, and choose the MPNet evaluator.
 2. On the hosted site, **Learning from GM reviews (recorded demo)** replays one recorded local run. Click through the steps in order: **1. Simulate GM reviews**, **2. Give the remaining second opinions**, **3. Retrain classifier from reviews**, and **4. Preview: re-run AI evaluation with the current model**.
@@ -82,7 +82,7 @@ The evaluation checks every AI reply against seven rules from Merto's brief: tel
 
 The same loop runs live, with a real classifier refit, in the local model demo (`npm run demo:model` in `backend/`). For real reviews, `npm run eval:export-labels` turns manager reviews into a label snapshot with safeguards against wrong or repeated reviews; retraining stays an offline step a person starts. See [GM reviews as training labels](backend/README.md#gm-reviews-as-training-labels).
 
-### See who needs follow-up
+### See who needs follow-up (US6)
 
 1. Sign in as `dana`. **Needs follow-up** on Home lists the representative's customers who are due a follow-up now, most overdue first.
 2. Read the reasons under each customer. Each one says what happened and when. **customer waiting** means the customer is waiting on the team, such as a message nobody has answered or an overdue promise. **check in** means the customer has gone quiet, such as no reply 3 days after a quote or no contact 24 hours after a visit.
@@ -90,14 +90,14 @@ The same loop runs live, with a real classifier refit, in the local model demo (
 
 A customer's message counts as answered only when a staff member responds with a message, call, or note; AI replies do not count. Customers who opted out and closed deals are never listed. A booked visit or a scheduled callback pauses the **check in** reasons but not the **customer waiting** ones, because a visit does not answer an open question. See the [follow-up rules](backend/README.md#follow-up-rules) in the backend README.
 
-### Record a follow-up
+### Record a follow-up (US7)
 
 1. Sign in as `dana` and open a customer under **Needs follow-up**.
 2. In **Follow up**, choose **Write a message**. Select a channel and enter a message or call notes.
 3. Click **Record follow-up**. Check the confirmation and the new entry in the deal timeline.
 4. Return Home to see the updated follow-up status. A contact reminder may clear, but an unresolved promise still needs to be resolved separately.
 
-### Assign or transfer a buyer
+### Assign or transfer a buyer (US8)
 
 1. Sign in as `karen` and open **Deal details**. Click a deal marked **Unassigned** to expand it. If none is left, another tester may have assigned them all; use **Create customer** and choose "No rep (unassigned)" to add one.
 2. Choose a representative under **Assign to:**, type the reason (required), and click **Assign**.
@@ -106,7 +106,7 @@ A customer's message counts as answered only when a staff member responds with a
 5. Open the buyer record again. The history shows who it was transferred from and to, with the reason, and any open items moved to the new owner. The conversation and earlier history stay on the deal.
 6. Sign in as the new owner (for example `arjun`) to see the deal under **My Book**. The previous owner no longer sees it. Delivered or lost deals cannot be reassigned.
 
-### Generate and review a reply
+### Generate and review a reply (US14 / US11)
 
 1. Sign in as `dana`, open a customer who currently needs follow-up, and choose **Use a suggested draft** in the **Follow up** section.
 2. Choose email or SMS and click **Generate reply** (requires a backend Groq API key; see [setup](backend/README.md#setup)). Review the customer context, recent messages, and suggested reply.
@@ -145,7 +145,7 @@ Drafts use the customer's recent messages, vehicle interest, appointments, and o
 3. Select the appointment in the calendar or click **Edit appointment** in the day's list. Update its details and click **Save changes**.
 4. Representatives see **Appointments to confirm** and **Visit outcomes to record** on Home. Clicking a visit request opens it in the calendar with a summary of the requested appointment.
 
-### Run scenario checks
+### Run scenario checks (US13)
 
 1. Sign in as `karen` and open **Scenarios** in the sidebar. The page lists eleven scenarios, each with the store's AI mode and a **What is checked** list. Seven come from the Merto brief; four are judgement scenarios where several responses are acceptable (a vague visit time, "not right now", an upset buyer, a price question and a visit request in one message).
 2. Open **A visit is requested, not booked (Deal J)** and click **Run with careful**. The scorecard shows **Passed** with 8 of 8 checks: the agent tells the buyer a person will confirm the visit, and the run log shows the visit recorded as a request, never as booked, at the time the buyer asked for.
