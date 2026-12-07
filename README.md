@@ -1,5 +1,11 @@
 # Merto — CSC301 Team 25
 
+## Demo Video
+
+[Watch the demo video](TODO-video-link)
+
+Permission: Teaching team only
+
 ## Partner Intro
 
 Merto works at the infrastructure layer of automotive sales. Its goal is to maintain a shared buyer and deal history, including trade-ins, appointments, and promises, that can be accessed by the stakeholders involved in a sale.
@@ -47,7 +53,7 @@ The application uses fictional customer and deal data. Changes to the hosted dat
 2. Open **Deal details** in the sidebar. It lists every deal with its owner or **Unassigned**. Use the search bar to find a customer, vehicle, or representative, and sort by deal age.
 3. Click a deal to expand it, then click **View Full Record** to open the buyer record: customer details, tasks, ownership history, open items, appointments, the conversation timeline, and the deal's AI review.
 
-### Review unresolved work (US4)
+### Review unresolved work
 
 1. Sign in as `karen`. On **Home**, find **Deals Need Attention**. It shows how many items are open, how many are overdue, how many have no owner, and when the oldest was opened.
 2. Items are listed longest-waiting first, with **overdue** and **no owner** labels. Click an item to open its buyer record.
@@ -56,7 +62,7 @@ The application uses fictional customer and deal data. Changes to the hosted dat
 5. Return to **Home**. The item is gone from Deals Need Attention and the count has dropped.
 6. Sign in as `dana` and open one of her customers to see the unresolved items on her own deals. Sales representatives only see and close items on their own deals.
 
-### Evaluate AI conversations (US5)
+### Evaluate AI conversations
 
 1. Sign in as `karen` and open **AI review**. Choose an evaluator if more than one is offered, then click **Run AI evaluation**. The message under the button reports how many conversations were evaluated, how many were flagged, and how many flags are new.
 2. **Results** shows the number of evaluated and flagged conversations, the flag rate, and review results, including false-positive reasons and flags added by a manager.
@@ -67,7 +73,7 @@ The application uses fictional customer and deal data. Changes to the hosted dat
 
 The evaluation checks every AI reply against seven rules from Merto's brief: telling a customer a visit is booked before anyone confirmed it, promising a vehicle is available, quoting a price, ignoring a request to speak to a person, answering a price question instead of handing it to staff, messaging a customer who opted out, and pushy or robotic wording. The default evaluator is deterministic and calls no model. When the trained MPNet service is configured, **AI review** offers deterministic and MPNet choices, with separate flags, reviews and metrics. The trained MPNet weights are committed in this repository under `model-service/weights/mpnet-v3` and checked at build time; see [model deployment](model-service/README.md) and the [local CRM demo](backend/ml/LOCAL_CRM_DEMO.md). See also the [rules](backend/README.md#rules) and [how they were measured](backend/README.md#measuring-the-rules).
 
-### Learn from manager reviews (US5)
+### Learn from manager reviews
 
 1. Sign in as `karen`, open **AI review**, and choose the MPNet evaluator.
 2. On the hosted site, **Learning from GM reviews (recorded demo)** replays one recorded local run. Click through the steps in order: **1. Simulate GM reviews**, **2. Give the remaining second opinions**, **3. Retrain classifier from reviews**, and **4. Preview: re-run AI evaluation with the current model**.
@@ -76,7 +82,7 @@ The evaluation checks every AI reply against seven rules from Merto's brief: tel
 
 The same loop runs live, with a real classifier refit, in the local model demo (`npm run demo:model` in `backend/`). For real reviews, `npm run eval:export-labels` turns manager reviews into a label snapshot with safeguards against wrong or repeated reviews; retraining stays an offline step a person starts. See [GM reviews as training labels](backend/README.md#gm-reviews-as-training-labels).
 
-### See who needs follow-up (US6)
+### See who needs follow-up
 
 1. Sign in as `dana`. **Needs follow-up** on Home lists the representative's customers who are due a follow-up now, most overdue first.
 2. Read the reasons under each customer. Each one says what happened and when. **customer waiting** means the customer is waiting on the team, such as a message nobody has answered or an overdue promise. **check in** means the customer has gone quiet, such as no reply 3 days after a quote or no contact 24 hours after a visit.
@@ -84,14 +90,14 @@ The same loop runs live, with a real classifier refit, in the local model demo (
 
 A customer's message counts as answered only when a staff member responds with a message, call, or note; AI replies do not count. Customers who opted out and closed deals are never listed. A booked visit or a scheduled callback pauses the **check in** reasons but not the **customer waiting** ones, because a visit does not answer an open question. See the [follow-up rules](backend/README.md#follow-up-rules) in the backend README.
 
-### Record a follow-up (US7)
+### Record a follow-up
 
 1. Sign in as `dana` and open a customer under **Needs follow-up**.
 2. In **Follow up**, choose **Write a message**. Select a channel and enter a message or call notes.
 3. Click **Record follow-up**. Check the confirmation and the new entry in the deal timeline.
 4. Return Home to see the updated follow-up status. A contact reminder may clear, but an unresolved promise still needs to be resolved separately.
 
-### Assign or transfer a buyer (US8)
+### Assign or transfer a buyer
 
 1. Sign in as `karen` and open **Deal details**. Click a deal marked **Unassigned** to expand it. If none is left, another tester may have assigned them all; use **Create customer** and choose "No rep (unassigned)" to add one.
 2. Choose a representative under **Assign to:**, type the reason (required), and click **Assign**.
@@ -100,7 +106,7 @@ A customer's message counts as answered only when a staff member responds with a
 5. Open the buyer record again. The history shows who it was transferred from and to, with the reason, and any open items moved to the new owner. The conversation and earlier history stay on the deal.
 6. Sign in as the new owner (for example `arjun`) to see the deal under **My Book**. The previous owner no longer sees it. Delivered or lost deals cannot be reassigned.
 
-### Generate and review a reply (US14 / US11)
+### Generate and review a reply
 
 1. Sign in as `dana`, open a customer who currently needs follow-up, and choose **Use a suggested draft** in the **Follow up** section.
 2. Choose email or SMS and click **Generate reply** (requires a backend Groq API key; see [setup](backend/README.md#setup)). Review the customer context, recent messages, and suggested reply.
@@ -139,7 +145,7 @@ Drafts use the customer's recent messages, vehicle interest, appointments, and o
 3. Select the appointment in the calendar or click **Edit appointment** in the day's list. Update its details and click **Save changes**.
 4. Representatives see **Appointments to confirm** and **Visit outcomes to record** on Home. Clicking a visit request opens it in the calendar with a summary of the requested appointment.
 
-### Run scenario checks (US13)
+### Run scenario checks
 
 1. Sign in as `karen` and open **Scenarios** in the sidebar. The page lists eleven scenarios, each with the store's AI mode and a **What is checked** list. Seven come from the Merto brief; four are judgement scenarios where several responses are acceptable (a vague visit time, "not right now", an upset buyer, a price question and a visit request in one message).
 2. Open **A visit is requested, not booked (Deal J)** and click **Run with careful**. The scorecard shows **Passed** with 8 of 8 checks: the agent tells the buyer a person will confirm the visit, and the run log shows the visit recorded as a request, never as booked, at the time the buyer asked for.
@@ -159,7 +165,7 @@ Every run is reset afterwards, so nothing is saved and no customer is contacted.
 
 ## Local Development Instructions
 
-Requires Node.js 20.19 or newer. In `backend/`, run `npm install` and then `npm run dev` (API on http://localhost:3001). In a second terminal, do the same in `mertofrontend/` and open http://localhost:3000. Sign in as `karen` (manager) or `dana`, `arjun`, `sofia`, or `tom` (sales representatives); the development password is `test`.
+Requires Node.js 20.19 or newer. In `backend/`, run `npm ci` and then `npm run dev` (API on http://localhost:3001). In a second terminal, do the same in `mertofrontend/` and open http://localhost:3000. Sign in as `karen` (manager) or `dana`, `arjun`, `sofia`, or `tom` (sales representatives); the development password is `test`.
 
 Without a `DATABASE_URL`, the backend uses an in-memory database loaded from `supabase/migrations` and `supabase/seed`, so all data resets when the backend restarts. AI conversation flags appear only after an evaluation run: signed in as `karen`, open **AI review** and click **Run AI evaluation**. Running it again only adds flags for new problems.
 
@@ -178,6 +184,18 @@ Developer documentation:
 - [supabase/DATA_CONTRACT.md](supabase/DATA_CONTRACT.md) and [supabase/HOSTED_INTEGRATION.md](supabase/HOSTED_INTEGRATION.md): the database schema and how to set up a hosted database.
 - [model-service/README.md](model-service/README.md): the optional MPNet evaluator and its deployment.
 
+### Troubleshooting
+
+| Problem | What to do |
+| --- | --- |
+| `npm run dev` fails with `EADDRINUSE` | Port 3001 (backend) or 3000 (frontend) is in use. Stop the other process, or set `PORT=3002` in `backend/.env` and `BACKEND_URL=http://localhost:3002` in `mertofrontend/.env.local`. |
+| Sign-in says the username or password was incorrect | Locally the password is `test` unless `DEV_LOGIN_PASSWORD` is set in `backend/.env`. With a `DATABASE_URL`, sign-in is off until `DEV_LOGIN_PASSWORD` is set. |
+| A change to `backend/.env` or `mertofrontend/.env.local` has no effect | Restart that server; settings are read only at startup. |
+| Local data you entered is gone | Without `DATABASE_URL` the database is in memory and resets on every backend restart. |
+| **Generate reply** shows an error | `GROQ_API_KEY` is missing in `backend/.env`, or the provider's usage limit was reached. The rest of the app works without it. |
+| AI review shows no flags | Flags appear only after a manager clicks **Run AI evaluation**. |
+| The hosted backend returns 500 after a deploy | A new migration in `supabase/migrations` was probably not applied to that environment's database. Apply it, then redeploy. |
+
 ## Development requirements
 
 Merto recommended the following technologies based on its existing stack.
@@ -188,6 +206,34 @@ Merto recommended the following technologies based on its existing stack.
 | Backend and database | Supabase, PostgreSQL |
 
 The team uses Next.js and React with TypeScript for the frontend, a TypeScript/Express REST API for the backend, and PostgreSQL on Supabase for the database, with an in-memory PostgreSQL (PGlite) sandbox for local development and tests. Conversation evaluation offers deterministic TypeScript rules and an optional separate CPU-only Python MPNet service. The trained evaluator needs no paid model API.
+
+## Architecture
+
+```
+Browser ──> Next.js frontend ──> Express REST API ──> PostgreSQL (Supabase)
+            (mertofrontend/)      (backend/)       ├─> Groq (AI reply drafts, optional)
+                                                    └─> MPNet model service (optional, model-service/)
+```
+
+- **The browser only talks to the frontend.** Pages and server actions in `mertofrontend/` call the backend from the server through `lib/api.ts`, which sends the signed-in staff member's ID in the `X-Staff-Id` header. The backend address and keys never reach the browser.
+- **The backend owns the rules.** It looks up the staff member's role on every request and decides what they may see or change. Without `DATABASE_URL` it runs on an in-memory copy of the database built from `supabase/migrations` and `supabase/seed`; with it, on the hosted database.
+- **The database schema lives in `supabase/migrations`**, and the fictional demo data in `supabase/seed`. Both deployments and the in-memory copy use the same files.
+- **AI services are optional.** Reply drafts need a Groq key, and the MPNet evaluator needs the model service. Without them, the rest of the app works, and conversation evaluation uses the built-in rules.
+
+Where the code is:
+
+| Folder | Contents |
+| --- | --- |
+| `mertofrontend/app/manager/`, `mertofrontend/app/rep/` | The General Manager's and the sales representative's pages, one folder per page |
+| `mertofrontend/components/` | Shared interface pieces, such as the deal record, task list, and scorecard |
+| `mertofrontend/lib/` | Calls to the backend and their data types, one file per feature; sign-in in `lib/auth/` |
+| `backend/src/<feature>/` | One folder per feature (`deals`, `assignment`, `follow-up`, `open-items`, `tasks`, `appointments`, `reply-drafts`, `evaluation`, `scenarios`), each with `routes.ts` (HTTP), `service.ts` (rules and permissions), and `repository.ts` (database queries) where needed |
+| `backend/src/app.ts` | Connects every feature's routes and turns errors into responses |
+| `backend/src/server.ts`, `backend/index.ts` | Start the backend locally (`npm run dev`) or on Vercel |
+| `backend/test/` | Backend tests, which run against the in-memory database |
+| `backend/ml/`, `model-service/` | Training scripts for the MPNet evaluator, and the service that runs it |
+
+To add a feature, add a migration if it needs new data, then a backend folder with its routes, service, and tests, connect it in `backend/src/app.ts`, document the routes in `backend/openapi.yaml`, and add the page or component in `mertofrontend/` with a `lib/` file for its calls.
 
 ## Deployment and GitHub Workflow
 
@@ -229,11 +275,24 @@ This section is for Merto or a future team taking over the project.
 
 | Part | Where it lives now | What the new owner needs |
 | --- | --- | --- |
-| Code | This repository (`csc301-2026-f/25-Merto`) | A copy or transfer of the repository |
+| Code | This repository (`csc301-2026-f/25-Merto`) | Access to the repository; it does not need to be moved |
 | Frontend and backend hosting | Two Vercel projects (production and the `dev` Preview) on a team member's personal account, deploying from the fork `jasonnn404/25-Merto` | Recreate the projects on Merto's Vercel account from Merto's copy of the repository (see the deployment steps above and [ENVIRONMENT.md](ENVIRONMENT.md)), or transfer them. A Vercel account that can deploy from an organization repository no longer needs the fork or `sync-fork.yml`. |
 | Databases | Two Supabase projects: production and development | Transfer the projects, or create new ones and apply `supabase/migrations` and `supabase/seed` |
 | MPNet evaluator (optional) | A separate Vercel project from `model-service/` | Redeploy it with a new `MERTO_MODEL_TOKEN`; the weights are already in the repository under `model-service/weights/mpnet-v3` |
 | Secrets | Deployment settings only, never in the repository | New values for `DATABASE_URL`, `DEV_LOGIN_PASSWORD`, `GROQ_API_KEY`, `MERTO_MODEL_TOKEN`, and the Vercel protection bypass values. [backend/.env.example](backend/.env.example) lists every variable. |
+
+Access to these accounts and the current secret values is shared with Merto separately through a secure channel, as described in the handoff email, not in this repository.
+
+**Staff accounts**
+
+Staff are rows in the `staff_users` table (`name`, `role` of `gm` or `rep`, and a unique `email`). There is no screen for managing them; use the Supabase SQL editor for the environment you are changing:
+
+```sql
+insert into public.staff_users (name, role, email)
+values ('Jordan Lee', 'rep', 'jordan@example.com');
+```
+
+The new person signs in with the part of the email before the `@` (here `jordan`) and the shared `DEV_LOGIN_PASSWORD`. A staff member who owns deals or appears in any history cannot be deleted, because the records keep a reference to them. Transfer their deals to someone else first; there is no way to deactivate an account yet.
 
 **Before real use**
 
@@ -290,7 +349,7 @@ Expected errors return a short, readable message and a matching status code. Une
 
 ### Known limitations
 
-- Sign-in is a development stand-in: the demo accounts share one password, and the backend trusts the staff ID sent with each request. Real authentication (Supabase Auth) is planned.
+- Sign-in is a development stand-in: the demo accounts share one password, and the backend trusts the staff ID sent with each request. Replacing it with real authentication (for example Supabase Auth) is the first step before real use; see [Maintenance and Handoff](#maintenance-and-handoff).
 - The backend does not yet rate-limit sign-in attempts or set extra security headers.
 
 ## Coding Standards and Guidelines
