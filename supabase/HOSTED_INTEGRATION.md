@@ -23,9 +23,15 @@ has no Supabase CLI migration ledger.
 1. Use the Vercel backend environment settings to identify the Supabase project
    for Preview or Production. Open that project in Supabase and check its schema
    and release notes to identify the new files it still needs.
-2. Run `npm ci` and `npm test` in `supabase/tests`. Apply the new SQL files in
-   filename order in the Preview project's SQL Editor first. Verify sign-in and
-   the affected workflow on the Preview app.
+2. Run `npm ci` and `npm test` in `supabase/tests`, then test the rollout on
+   Preview before Production. Apply new SQL files in filename order in the
+   Preview project's SQL Editor and follow any
+   [staged rollout instructions](../ENVIRONMENT.md#production-database-rollout).
+   For flag resolution, apply `20261123000100_flag_resolution.sql`, deploy the
+   Preview backend that writes `resolved_by` and `resolved_at`, then apply
+   `20261123000200_enforce_flag_resolution.sql`. Applying the enforcement
+   migration before the backend deploys would cause the old backend's flag
+   resolution writes to fail. Verify sign-in and the affected workflow on Preview.
 3. Before the Production release, confirm how to restore the database. Apply the
    new SQL files in the Production project's SQL Editor and follow any rollout
    order noted in [the deployment guide](../ENVIRONMENT.md#production-database-rollout).
