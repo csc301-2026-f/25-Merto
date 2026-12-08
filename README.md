@@ -2,7 +2,7 @@
 
 ## Demo Video
 
-[Watch the demo video](https://drive.google.com/file/d/1La4TIOp--ifiVmwldgYaGAYKAqsWjhj9/view?usp=sharing)
+[Watch the demo video](https://youtu.be/KjWBYS9tLdk)
 
 Permission: Teaching team only
 
