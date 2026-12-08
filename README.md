@@ -2,7 +2,7 @@
 
 ## Demo Video
 
-[Watch the demo video](TODO-video-link)
+[Watch the demo video](https://youtu.be/KjWBYS9tLdk)
 
 Permission: Teaching team only
 
