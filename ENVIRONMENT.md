@@ -5,7 +5,7 @@ app is deployed, and how to run the same checks as the CI workflows before you p
 
 ## Requirements
 
-- Node.js 20 or newer (CI uses Node.js 20). Check with `node -v`.
+- Node.js 20.19 or newer (CI uses the latest Node.js 20). Check with `node -v`.
 - npm, which comes with Node.js.
 - Git.
 - Optional: Python 3.12, only if you run the MPNet model service locally. Docker is

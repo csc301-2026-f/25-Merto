@@ -1,5 +1,11 @@
 # Merto — CSC301 Team 25
 
+## Demo Video
+
+[Watch the demo video](TODO-video-link)
+
+Permission: Teaching team only
+
 ## Partner Intro
 
 Merto works at the infrastructure layer of automotive sales. Its goal is to maintain a shared buyer and deal history, including trade-ins, appointments, and promises, that can be accessed by the stakeholders involved in a sale.
@@ -159,7 +165,7 @@ Every run is reset afterwards, so nothing is saved and no customer is contacted.
 
 ## Local Development Instructions
 
-Requires Node.js 20.19 or newer. In `backend/`, run `npm install` and then `npm run dev` (API on http://localhost:3001). In a second terminal, do the same in `mertofrontend/` and open http://localhost:3000. Sign in as `karen` (manager) or `dana`, `arjun`, `sofia`, or `tom` (sales representatives); the development password is `test`.
+Requires Node.js 20.19 or newer. In `backend/`, run `npm ci` and then `npm run dev` (API on http://localhost:3001). In a second terminal, do the same in `mertofrontend/` and open http://localhost:3000. Sign in as `karen` (manager) or `dana`, `arjun`, `sofia`, or `tom` (sales representatives); the development password is `test`.
 
 Without a `DATABASE_URL`, the backend uses an in-memory database loaded from `supabase/migrations` and `supabase/seed`, so all data resets when the backend restarts. AI conversation flags appear only after an evaluation run: signed in as `karen`, open **AI review** and click **Run AI evaluation**. Running it again only adds flags for new problems.
 
@@ -178,6 +184,18 @@ Developer documentation:
 - [supabase/DATA_CONTRACT.md](supabase/DATA_CONTRACT.md) and [supabase/HOSTED_INTEGRATION.md](supabase/HOSTED_INTEGRATION.md): the database schema and how to set up a hosted database.
 - [model-service/README.md](model-service/README.md): the optional MPNet evaluator and its deployment.
 
+### Troubleshooting
+
+| Problem | What to do |
+| --- | --- |
+| `npm run dev` fails with `EADDRINUSE` | Port 3001 (backend) or 3000 (frontend) is in use. Stop the other process, or set `PORT=3002` in `backend/.env` and `BACKEND_URL=http://localhost:3002` in `mertofrontend/.env.local`. |
+| Sign-in says the username or password was incorrect | Locally the password is `test` unless `DEV_LOGIN_PASSWORD` is set in `backend/.env`. With a `DATABASE_URL`, sign-in is off until `DEV_LOGIN_PASSWORD` is set. |
+| A change to `backend/.env` or `mertofrontend/.env.local` has no effect | Restart that server; settings are read only at startup. |
+| Local data you entered is gone | Without `DATABASE_URL` the database is in memory and resets on every backend restart. |
+| **Generate reply** shows an error | `GROQ_API_KEY` is missing in `backend/.env`, or the provider's usage limit was reached. The rest of the app works without it. |
+| AI review shows no flags | Flags appear only after a manager clicks **Run AI evaluation**. |
+| The hosted backend returns 500 after a deploy | A new migration in `supabase/migrations` was probably not applied to that environment's database. Apply it, then redeploy. |
+
 ## Development requirements
 
 Merto recommended the following technologies based on its existing stack.
@@ -188,6 +206,34 @@ Merto recommended the following technologies based on its existing stack.
 | Backend and database | Supabase, PostgreSQL |
 
 The team uses Next.js and React with TypeScript for the frontend, a TypeScript/Express REST API for the backend, and PostgreSQL on Supabase for the database, with an in-memory PostgreSQL (PGlite) sandbox for local development and tests. Conversation evaluation offers deterministic TypeScript rules and an optional separate CPU-only Python MPNet service. The trained evaluator needs no paid model API.
+
+## Architecture
+
+```
+Browser ──> Next.js frontend ──> Express REST API ──> PostgreSQL (Supabase)
+            (mertofrontend/)      (backend/)       ├─> Groq (AI reply drafts, optional)
+                                                    └─> MPNet model service (optional, model-service/)
+```
+
+- **The browser only talks to the frontend.** Pages and server actions in `mertofrontend/` call the backend from the server through `lib/api.ts`, which sends the signed-in staff member's ID in the `X-Staff-Id` header. The backend address and keys never reach the browser.
+- **The backend owns the rules.** It looks up the staff member's role on every request and decides what they may see or change. Without `DATABASE_URL` it runs on an in-memory copy of the database built from `supabase/migrations` and `supabase/seed`; with it, on the hosted database.
+- **The database schema lives in `supabase/migrations`**, and the fictional demo data in `supabase/seed`. Both deployments and the in-memory copy use the same files.
+- **AI services are optional.** Reply drafts need a Groq key, and the MPNet evaluator needs the model service. Without them, the rest of the app works, and conversation evaluation uses the built-in rules.
+
+Where the code is:
+
+| Folder | Contents |
+| --- | --- |
+| `mertofrontend/app/manager/`, `mertofrontend/app/rep/` | The General Manager's and the sales representative's pages, one folder per page |
+| `mertofrontend/components/` | Shared interface pieces, such as the deal record, task list, and scorecard |
+| `mertofrontend/lib/` | Calls to the backend and their data types, one file per feature; sign-in in `lib/auth/` |
+| `backend/src/<feature>/` | One folder per feature (`deals`, `assignment`, `follow-up`, `open-items`, `tasks`, `appointments`, `reply-drafts`, `evaluation`, `scenarios`), each with `routes.ts` (HTTP), `service.ts` (rules and permissions), and `repository.ts` (database queries) where needed |
+| `backend/src/app.ts` | Connects every feature's routes and turns errors into responses |
+| `backend/src/server.ts`, `backend/index.ts` | Start the backend locally (`npm run dev`) or on Vercel |
+| `backend/test/` | Backend tests, which run against the in-memory database |
+| `backend/ml/`, `model-service/` | Training scripts for the MPNet evaluator, and the service that runs it |
+
+To add a feature, add a migration if it needs new data, then a backend folder with its routes, service, and tests, connect it in `backend/src/app.ts`, document the routes in `backend/openapi.yaml`, and add the page or component in `mertofrontend/` with a `lib/` file for its calls.
 
 ## Deployment and GitHub Workflow
 
@@ -229,11 +275,24 @@ This section is for Merto or a future team taking over the project.
 
 | Part | Where it lives now | What the new owner needs |
 | --- | --- | --- |
-| Code | This repository (`csc301-2026-f/25-Merto`) | A copy or transfer of the repository |
+| Code | This repository (`csc301-2026-f/25-Merto`) | Access to the repository; it does not need to be moved |
 | Frontend and backend hosting | Two Vercel projects (production and the `dev` Preview) on a team member's personal account, deploying from the fork `jasonnn404/25-Merto` | Recreate the projects on Merto's Vercel account from Merto's copy of the repository (see the deployment steps above and [ENVIRONMENT.md](ENVIRONMENT.md)), or transfer them. A Vercel account that can deploy from an organization repository no longer needs the fork or `sync-fork.yml`. |
 | Databases | Two Supabase projects: production and development | Transfer the projects, or create new ones and apply `supabase/migrations` and `supabase/seed` |
 | MPNet evaluator (optional) | A separate Vercel project from `model-service/` | Redeploy it with a new `MERTO_MODEL_TOKEN`; the weights are already in the repository under `model-service/weights/mpnet-v3` |
 | Secrets | Deployment settings only, never in the repository | New values for `DATABASE_URL`, `DEV_LOGIN_PASSWORD`, `GROQ_API_KEY`, `MERTO_MODEL_TOKEN`, and the Vercel protection bypass values. [backend/.env.example](backend/.env.example) lists every variable. |
+
+Access to these accounts and the current secret values is shared with Merto separately through a secure channel, as described in the handoff email, not in this repository.
+
+**Staff accounts**
+
+Staff are rows in the `staff_users` table (`name`, `role` of `gm` or `rep`, and a unique `email`). There is no screen for managing them; use the Supabase SQL editor for the environment you are changing:
+
+```sql
+insert into public.staff_users (name, role, email)
+values ('Jordan Lee', 'rep', 'jordan@example.com');
+```
+
+The new person signs in with the part of the email before the `@` (here `jordan`) and the shared `DEV_LOGIN_PASSWORD`. A staff member who owns deals or appears in any history cannot be deleted, because the records keep a reference to them. When someone leaves, transfer their open deals to another representative so their customers are still followed up (delivered or lost deals cannot be reassigned and stay under their name). This does not remove or lock the account: the transfer history itself references the former owner, so the account stays, and they can still sign in with the shared password and use the app as a representative (for example, create a customer). There is no way to deactivate one account yet. Changing `DEV_LOGIN_PASSWORD` prevents new sign-ins with the old password. Anyone already signed in can keep using their current browser session until it expires (up to eight hours).
 
 **Before real use**
 
@@ -290,7 +349,7 @@ Expected errors return a short, readable message and a matching status code. Une
 
 ### Known limitations
 
-- Sign-in is a development stand-in: the demo accounts share one password, and the backend trusts the staff ID sent with each request. Real authentication (Supabase Auth) is planned.
+- Sign-in is a development stand-in: the demo accounts share one password, and the backend trusts the staff ID sent with each request. Replacing it with real authentication (for example Supabase Auth) is the first step before real use; see [Maintenance and Handoff](#maintenance-and-handoff).
 - The backend does not yet rate-limit sign-in attempts or set extra security headers.
 
 ## Coding Standards and Guidelines
@@ -304,7 +363,7 @@ Expected errors return a short, readable message and a matching status code. Une
 
 ## Licenses
 
-We agreed with Merto on Option 3 of the course IP options: the code is shared only with Merto under an open-source license, and we do not distribute it to any other entity or individual. The repository does not include a license file yet; the specific license will be added once Merto confirms it.
+We agreed with Merto on Option 3 of the course IP options: the code is shared only with Merto under an open-source license, and we do not distribute it to any other entity or individual. The code is licensed under the [MIT License](LICENSE).
 
 The pretrained model used by the MPNet evaluator has its own license; see [model-service/licenses](model-service/licenses).
 
