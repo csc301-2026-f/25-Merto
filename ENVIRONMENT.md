@@ -116,7 +116,7 @@ The app runs as separate Vercel projects plus a hosted Supabase database:
 | --- | --- | --- |
 | Frontend (`mertofrontend/`) | `25-merto` | https://25-merto.vercel.app |
 | Backend (`backend/`) | `25-merto-backend` | https://25-merto-backend.vercel.app (`/health`) |
-| Model service (`model-service/`) | separate project, see the [model service README](model-service/README.md) | |
+| Model service (`model-service/`) | `25-merto-model-service`, see the [model service README](model-service/README.md) | https://25-merto-model-service.vercel.app |
 
 Each project's variables are set in its Vercel settings, not in files in the
 repository:
@@ -143,6 +143,29 @@ GitHub's built-in token cannot sync commits that change files in
 `.github/workflows/`. After such a change is merged, the fork owner has to sync
 the affected branch manually once. The scheduled workflow runs from the fork's
 default branch, `main`.
+
+### Maintainer access
+
+The [team repository](https://github.com/csc301-2026-f/25-Merto) is the source
+for releases. The [live demo](https://25-merto.vercel.app/login) runs on Jason's
+Vercel Hobby account, which does not support
+[team invitations](https://vercel.com/docs/rbac/managing-team-members).
+Maintainers can deploy a copy under their own Vercel account using the steps below.
+
+1. Choose a database. To use the existing demo database, accept the Developer
+   invitation and open the [Merto project in the Merto Handoff organization](https://supabase.com/dashboard/project/mkgzhzdchczmqmoggzkt).
+   Its schema is already set up. To create a fresh demo database, follow the
+   [migration and seed instructions](supabase/HOSTED_INTEGRATION.md#apply-future-migrations).
+2. Import a GitHub repository that the maintainer can update into Vercel. Create
+   a Next.js project rooted at `mertofrontend` and an Express project rooted at
+   `backend`. Use `main` as the Production branch. For MPNet evaluation, create
+   the separate project described in the [model service guide](model-service/README.md#vercel-setup).
+3. Set the environment variables listed above in Vercel. Point the backend's
+   `DATABASE_URL` at the chosen Supabase database and the frontend's
+   `BACKEND_URL` at the new backend URL. Share hosted demo credentials and
+   required secrets securely. Use separate values for Preview and Production.
+4. After deploying, check the backend's `/health` endpoint, then sign in to the
+   new frontend and open a seeded deal to check the database connection.
 
 ### Development deployment
 

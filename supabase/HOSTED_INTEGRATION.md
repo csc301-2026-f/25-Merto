@@ -1,9 +1,51 @@
 # Shared Supabase database integration
 
-The Merto demo project is `mkgzhzdchczmqmoggzkt`. SQL files in Git do not deploy
-themselves. Hosted schema changes must be applied explicitly.
+The [Merto demo project](https://supabase.com/dashboard/project/mkgzhzdchczmqmoggzkt)
+is in the **Merto Handoff** organization. Hosted schema changes must be applied
+through Supabase.
 
-## Applied schema
+## D5 schema status
+
+A read-only PostgreSQL catalog check on December 7, 2026 found the expected
+schema changes through
+[`20261123000200_enforce_flag_resolution.sql`](migrations/20261123000200_enforce_flag_resolution.sql)
+in the shared project above. The check found the `open_item` timeline event,
+Groq draft metadata, appointment request fields and their backfill marker, MPNet
+tables, review feedback and model-version fields, deal tasks, second reviews,
+and validated resolution constraints for both evaluators.
+
+This is a catalog snapshot of the shared project. It does not verify the separate
+Vercel Preview database or the contents of the demo seed data. The shared project
+has no Supabase CLI migration ledger.
+
+## Apply future migrations
+
+1. Use the Vercel backend environment settings to identify the Supabase project
+   for Preview or Production. Open that project in Supabase and check its schema
+   and release notes to identify the new files it still needs.
+2. Run `npm ci` and `npm test` in `supabase/tests`, then test the rollout on
+   Preview before Production. Apply new SQL files in filename order in the
+   Preview project's SQL Editor and follow any
+   [staged rollout instructions](../ENVIRONMENT.md#production-database-rollout).
+   For flag resolution, apply `20261123000100_flag_resolution.sql`, deploy the
+   Preview backend that writes `resolved_by` and `resolved_at`, then apply
+   `20261123000200_enforce_flag_resolution.sql`. Applying the enforcement
+   migration before the backend deploys would cause the old backend's flag
+   resolution writes to fail. Verify sign-in and the affected workflow on Preview.
+3. Before the Production release, confirm how to restore the database. Apply the
+   new SQL files in the Production project's SQL Editor and follow any rollout
+   order noted in [the deployment guide](../ENVIRONMENT.md#production-database-rollout).
+   Record which files were applied, to which project, and when.
+4. After the backend deploys, check its `/health` endpoint, then sign in to the
+   frontend and open a seeded deal. This confirms the app can read the database.
+
+For a fresh demo project, apply every file in `migrations/` in filename order,
+then every file in `seed/` in filename order. Use the SQL Editor for this
+sequence. Two November migrations share a version prefix, so reconcile versions
+and history before adopting the Supabase CLI migration workflow. Keep demo
+seeding and resets confined to disposable databases.
+
+## October integration history
 
 On October 13, 2026, the existing backend team's evaluation migration and scenario
 seed were applied through Supabase SQL Editor, on top of the October 6 core schema:
@@ -14,7 +56,7 @@ seed were applied through Supabase SQL Editor, on top of the October 6 core sche
 | `20261013000100_ai_evaluation.sql` | Evaluation results, evidence-backed flags, review metadata, and evaluation/review timeline event types |
 | `20261017000100_deal_assignments.sql` | Structured assignment/transfer history; applied October 20, 2026 |
 | `20261020000200_reply_drafts.sql` | Stored reply drafts, context, decisions, and timeline links; applied October 20, 2026 |
-| `20261020000100_open_item_events.sql` | `open_item` timeline event type for resolving/cancelling open items (US4); **not yet applied** to the hosted project. Until it is, `POST /api/open-items/:id/resolve` and `/cancel` fail there with a check-constraint error |
+| `20261020000100_open_item_events.sql` | `open_item` timeline event type for resolving/cancelling open items (US4). Confirmed present in the December 7 schema check. |
 
 The reply-draft migration was originally applied as `20261020000100_reply_drafts.sql`.
 It was renumbered to `20261020000200_reply_drafts.sql` when integrating US4 to
@@ -71,9 +113,6 @@ conversation inputs; they do not precompute evaluation results or manager review
 All ten application tables were checked to have RLS enabled with no SELECT
 grants for `anon` or `authenticated`. The backend still connects using the
 privileged server-side PostgreSQL connection.
-
-For a fresh database, apply all migrations in filename order, followed by all
-seed files in filename order. Local `supabase db reset` does this automatically.
 
 ## Server connection
 
